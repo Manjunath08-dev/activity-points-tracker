@@ -1,0 +1,10 @@
+.env
+activity_tracker.db
+__pycache__/
+*.pyc
+venv/
+.vscode/
+.idea/
+instance/
+static/uploads/*
+!static/uploads/.gitkeep

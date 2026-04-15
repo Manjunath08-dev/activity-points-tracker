@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="landing-container fade-in" style="min-height: 80vh; display: flex; align-items: center; justify-content: center; text-align: center;">
+    <div style="max-width: 800px; padding: 2rem;">
+        <div style="background: #eef2ff; color: #4f46e5; display: inline-block; padding: 0.5rem 1rem; border-radius: 999px; font-weight: 600; font-size: 0.9rem; margin-bottom: 2rem;">
+            ✨ AI-Powered Activity Tracking
+        </div>
+        
+        <h1 style="font-size: 4rem; line-height: 1.1; margin-bottom: 1.5rem; color: #0f172a; letter-spacing: -2px;">
+            Elevate Your <span style="background: linear-gradient(to right, #4f46e5, #9333ea); -webkit-background-clip: text; color: transparent;">Extracurricular</span> Experience
+        </h1>
+        
+        <p class="text-muted" style="font-size: 1.25rem; margin-bottom: 3rem; line-height: 1.6;">
+            The all-in-one Activity Point tracker. Seamlessly log your achievements, get instant AI-powered validation, and watch your progression soar.
+        </p>
+        
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Get Started Now</a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Welcome Back</a>
+        </div>
+        
+        <div class="stat-grid mt-3" style="max-width: 600px; margin-left: auto; margin-right: auto; border-top: 1px solid #e2e8f0; padding-top: 3rem;">
+            <div class="stat-item">
+                <span style="font-size: 2rem; font-weight: 800; color: #0f172a;">100%</span>
+                <span class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600; letter-spacing: 1px;">AI Validation</span>
+            </div>
+            <div class="stat-item">
+                <span style="font-size: 2rem; font-weight: 800; color: #0f172a;">24/7</span>
+                <span class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600; letter-spacing: 1px;">Tracking</span>
+            </div>
+            <div class="stat-item">
+                <span style="font-size: 2rem; font-weight: 800; color: #0f172a;">Fast</span>
+                <span class="text-muted" style="font-size: 0.75rem; text-transform: uppercase; font-weight: 600; letter-spacing: 1px;">Admin Reviews</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .mt-3 { margin-top: 3rem; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .stat-item { display: flex; flex-direction: column; }
+    @media (max-width: 600px) {
+        .stat-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container fade-in">
+    <!-- Header/Stats Section -->
+    <div class="dashboard-header mb-3">
+        <div>
+            <h1>Student Dashboard</h1>
+            <p class="text-muted">Welcome back, {{ user.username }}</p>
+        </div>
+        <a href="{{ url_for('apply') }}" class="btn btn-primary">
+            <span>+</span> New Application
+        </a>
+    </div>
+
+    <!-- Point Progress Cards -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #eff6ff; color: #3b82f6;">🏆</div>
+            <div class="stat-content">
+                <span class="stat-label">Total Points</span>
+                <span class="stat-value">{{ user.points }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #fff7ed; color: #f97316;">⭐</div>
+            <div class="stat-content">
+                <span class="stat-label">Participation</span>
+                <span class="stat-value">{{ user.participation_points }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #f0fdf4; color: #22c55e;">👥</div>
+            <div class="stat-content">
+                <span class="stat-label">Volunteer</span>
+                <span class="stat-value">{{ user.volunteer_points }}</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: #eef2ff; color: #4f46e5;">✅</div>
+            <div class="stat-content">
+                <span class="stat-label">Approved</span>
+                <span class="stat-value">{{ approved_count }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid mt-3">
+        <!-- Main Column: History & Events -->
+        <div class="main-column" style="display: flex; flex-direction: column; gap: 2rem;">
+            
+            <!-- Available Events Section -->
+            <section class="sleek-card">
+                <h3 class="mb-2">📅 Available Events</h3>
+                {% if events %}
+                    {% for event in events %}
+                    <div class="event-row" style="padding: 1rem 0; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                        <div class="event-details">
+                            <h4 style="margin: 0;">{{ event.name }}</h4>
+                            <p class="text-muted" style="font-size: 0.85rem; margin: 0.25rem 0;">{{ event.description }}</p>
+                            <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+                                <span class="type-badge type-activity" style="font-size: 0.65rem;">{{ event.participation_pts }} Participation Pts</span>
+                                <span class="type-badge type-attendance" style="font-size: 0.65rem; background: #ecfdf5; color: #059669;">{{ event.volunteer_pts }} Volunteer Pts</span>
+                            </div>
+                        </div>
+                        <div class="dropdown" style="position: relative;">
+                            <button class="btn btn-outline btn-sm apply-btn">Apply ▾</button>
+                            <div class="dropdown-menu" style="display: none; position: absolute; right: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 10;">
+                                <form action="{{ url_for('apply_event', event_id=event.id) }}" method="POST">
+                                    <input type="hidden" name="category" value="participation">
+                                    <button type="submit" style="width: 100%; border: none; background: none; padding: 0.75rem 1rem; text-align: left; cursor: pointer;">As Participant</button>
+                                </form>
+                                <form action="{{ url_for('apply_event', event_id=event.id) }}" method="POST">
+                                    <input type="hidden" name="category" value="volunteer">
+                                    <button type="submit" style="width: 100%; border: none; background: none; padding: 0.75rem 1rem; text-align: left; cursor: pointer;">As Volunteer</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-3">No active events found.</p>
+                {% endif %}
+            </section>
+
+            <!-- Application History -->
+            <section class="sleek-card">
+                <h3 class="mb-2">📄 My Applications</h3>
+                <div class="table-responsive">
+                    <table class="minimal-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Category</th>
+                                <th>Activity</th>
+                                <th>Points</th>
+                                <th>Status</th>
+                                <th>Proof</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td><span class="type-badge type-{{ app.application_type }}">{{ app.application_type }}</span></td>
+                                <td><span class="m-badge m-status" style="font-size: 0.65rem;">{{ app.point_category }}</span></td>
+                                <td><strong>{{ app.activity_name }}</strong><br><small class="text-muted">{{ app.date }}</small></td>
+                                <td>{{ app.points_requested if app.application_type == 'activity' else '-' }}</td>
+                                <td><span class="m-badge status-{{ app.status }}">{{ app.status|replace('_', ' ')|title }}</span></td>
+                                <td>
+                                    {% if app.attachment_filename %}
+                                        <a href="{{ url_for('static', filename='uploads/' + app.attachment_filename) }}" target="_blank" style="font-size: 0.7rem; text-decoration: underline;">View</a>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sidebar: Notifications -->
+        <div class="sidebar">
+            <section class="sleek-card">
+                <h3 class="mb-2">🔔 Notifications</h3>
+                <div class="notification-list">
+                    {% if notifications %}
+                        {% for n in notifications %}
+                        <li class="notification-item">
+                            {% if not n.is_read %}<div class="unread-dot"></div>{% endif %}
+                            <div>
+                                <p style="font-size: 0.9rem; margin: 0;">{{ n.message }}</p>
+                                <small class="text-muted">{{ n.created_at.strftime('%d/%m/%Y') }}</small>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center py-2">No notifications.</p>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple dropdown toggle logic
+    document.querySelectorAll('.apply-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const menu = btn.nextElementSibling;
+            const isOpen = menu.style.display === 'block';
+            document.querySelectorAll('.dropdown-menu').forEach(m => m.style.display = 'none');
+            menu.style.display = isOpen ? 'none' : 'block';
+            e.stopPropagation();
+        });
+    });
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.dropdown-menu').forEach(m => m.style.display = 'none');
+    });
+</script>
+
+<style>
+    .dashboard-header { display: flex; justify-content: space-between; align-items: center; }
+    .mb-2 { margin-bottom: 1rem; }
+    .mb-3 { margin-bottom: 2rem; }
+    .py-3 { padding: 2rem 0; }
+    .py-2 { padding: 1.5rem 0; }
+</style>
+{% endblock %}

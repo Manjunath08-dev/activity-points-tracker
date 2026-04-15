@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container fade-in">
+    <div class="dashboard-header mb-3">
+        <div>
+            <h1>Faculty Dashboard</h1>
+            <p class="text-muted">Review and verify student applications</p>
+        </div>
+    </div>
+
+    <section class="sleek-card">
+        <h3 class="mb-2">📋 Pending Verifications</h3>
+        {% if applications %}
+            <div class="table-responsive">
+                <table class="minimal-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Activity</th>
+                            <th>Description</th>
+                            <th>Points</th>
+                            <th>Proof</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <td><strong>{{ app.student.username }}</strong></td>
+                            <td><span class="type-badge type-{{ app.application_type }}">{{ app.application_type }}</span></td>
+                            <td><span class="m-badge m-status" style="font-size: 0.65rem;">{{ app.point_category }}</span></td>
+                            <td>{{ app.activity_name }}<br><small class="text-muted">{{ app.date }}</small></td>
+                            <td style="max-width: 200px;"><small class="text-muted">{{ app.description }}</small></td>
+                            <td class="text-center">
+                                {% if app.application_type == 'activity' %}
+                                    <strong>{{ app.points_requested }}</strong>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if app.attachment_filename %}
+                                    <a href="{{ url_for('static', filename='uploads/' + app.attachment_filename) }}" target="_blank">
+                                        <img src="{{ url_for('static', filename='uploads/' + app.attachment_filename) }}" alt="Proof" class="proof-thumb" onerror="this.src='https://placehold.co/40x40?text=File';">
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('faculty_verify', app_id=app.id) }}" style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 150px;">
+                                    <input type="text" name="reason" placeholder="Add justification..." class="form-input" style="padding: 0.4rem; font-size: 0.8rem;">
+                                    <div style="display: flex; gap: 0.4rem;">
+                                        <button name="action" value="pass" class="btn btn-primary btn-sm" style="flex: 2; background: #10b981;">Verify ✓</button>
+                                        <button name="action" value="reject" class="btn btn-outline btn-sm" style="flex: 1; color: #ef4444;">Reject</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-3">No applications pending your verification.</p>
+        {% endif %}
+    </section>
+</div>
+
+<style>
+    .mb-3 { margin-bottom: 2rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .py-3 { padding: 3rem 0; }
+</style>
+{% endblock %}
