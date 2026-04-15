@@ -357,5 +357,38 @@ def apply_event(event_id):
     flash(f'Successfully applied for {event.name}!', 'success')
     return redirect(url_for('student_dashboard'))
 
+@app.route('/create_event', methods=['GET', 'POST'])
+def create_event():
+    if 'user_id' not in session: return redirect(url_for('login'))
+    user = User.query.get(session['user_id'])
+    if user.role not in ['admin', 'faculty']: return redirect(url_for('index'))
+    
+    if request.method == 'POST':
+        name = request.form.get('name')
+        description = request.form.get('description')
+        date = request.form.get('date')
+        participation_pts = int(request.form.get('participation_pts', 0))
+        volunteer_pts = int(request.form.get('volunteer_pts', 0))
+        
+        new_event = Event(
+            name=name,
+            description=description,
+            date=date,
+            participation_pts=participation_pts,
+            volunteer_pts=volunteer_pts
+        )
+        db.session.add(new_event)
+        
+        # Notify all students about the new event
+        students = User.query.filter_by(role='student').all()
+        for s in students:
+            db.session.add(Notification(user_id=s.id, message=f"New event added: {name}! Click to view details.", type='info'))
+        
+        db.session.commit()
+        flash(f'Event "{name}" created successfully!', 'success')
+        return redirect(url_for('index'))
+        
+    return render_template('add_event.html')
+
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0')
